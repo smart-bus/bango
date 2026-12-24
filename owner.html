@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BanGo — صفحة المالك</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/600.css">
+<style>
+:root{--bg:#0A0F1D;--card:#151C2E;--card2:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--tx:#E9EEF8;--mut:#8F9BB3;--p:#4F7CFF;--ok:#34D399;--no:#F87171;--gold:#FBBF24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}header h1{font-size:20px;margin:0;flex:1}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--p);display:grid;place-items:center;font-weight:700}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.tabs button{flex:1;white-space:nowrap;padding:9px 12px;border-radius:10px;color:var(--mut);font-weight:600}.tabs button.on{background:rgba(79,124,255,.2);color:var(--tx)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:11px;background:var(--p);color:#fff;font-weight:600}
+.btn.g{background:var(--card2);border:1px solid var(--line2);color:var(--tx)}.btn.r{background:#DC2626}.btn.s{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 5px;font-weight:600}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:10px 12px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--p)}select option{background:#151C2E}
+.f{margin-bottom:12px}.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.f1{flex:1}.wr{flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}
+.chk{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);font-size:13px;cursor:pointer;user-select:none}
+.chk input{width:auto;accent-color:var(--p)}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.code{white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;letter-spacing:1px;font-weight:600}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line2)}
+.t-new{color:var(--mut)}.t-active{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}.t-revoked{color:var(--no);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;font-size:14px;vertical-align:middle}th{color:var(--mut);font-size:12px;font-weight:600}
+.batch{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}.batch .bh{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--card2);cursor:pointer}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px}.bars i{flex:1;background:var(--p);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.mode{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mode button{padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);text-align:right}.mode button b{display:block}.mode button.on{border-color:var(--p);background:rgba(79,124,255,.15)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1F2A45;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;z-index:9;font-weight:600}
+.out{white-space:pre;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:14px;line-height:1.9;background:var(--card2);border-radius:12px;padding:12px;max-height:320px;overflow:auto}
+.hide{display:none}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const API_DEFAULT="https://bango-api.mjd553935.workers.dev";
+const SUBJ=[['math','الرياضيات'],['physics','الفيزياء'],['chem','الكيمياء'],['bio','العلوم'],['arabic','العربية'],['english','الإنكليزية'],['french','الفرنسية'],['religion','الإسلامية']];
+const SUBJ9=[['math','الرياضيات'],['physics','الفيزياء والكيمياء'],['social','الاجتماعيات'],['bio','العلوم'],['arabic','العربية'],['english','الإنكليزية'],['french','الفرنسية'],['religion','الإسلامية']];
+const subjOf=g=>g==9?SUBJ9:SUBJ,GN=g=>g==9?'التاسع':'البكالوريا';
+const EPOCH=Date.UTC(2026,0,1),dayOf=d=>Math.floor((new Date(d+'T00:00:00Z')-EPOCH)/864e5),dayStr=n=>new Date(EPOCH+n*864e5).toLocaleDateString('ar-SY-u-nu-latn',{year:'numeric',month:'short',day:'numeric'});
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=c=>c.replace(/(.{5})(?=.)/g,'$1-');
+let S={api:localStorage.bgApi||API_DEFAULT,key:localStorage.bgKey||'',tab:'stats'},CACHE={};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+async function api(path,body){const r=await fetch(S.api.replace(/\/$/,'')+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+S.key,'content-type':'text/plain'},body:body?JSON.stringify(body):undefined,cache:'no-store'});const j=await r.json();if(j.err=='auth'){logout();throw new Error('auth')}return j}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ ✓')).catch(()=>toast('تعذّر النسخ'))}
+function logout(){localStorage.removeItem('bgKey');S.key='';login()}
+function login(){$('#app').innerHTML=`<header><div class="logo">B</div><h1>BanGo · صفحة المالك</h1></header><div class="card" style="max-width:460px;margin:40px auto"><h2>تسجيل الدخول</h2>
+<div class="f"><label>رابط الخادم (Cloudflare Worker)</label><input id="ap" dir="ltr" value="${esc(S.api)}" placeholder="https://bango-api.xxx.workers.dev"></div>
+<div class="f"><label>كلمة سر المالك</label><input id="pw" type="password" dir="ltr"></div><button class="btn" style="width:100%" onclick="doLogin()">دخول</button><div id="le" class="sm mut" style="margin-top:10px"></div></div>`}
+async function doLogin(){S.api=$('#ap').value.trim();S.key=$('#pw').value;if(!S.api||!S.key)return;$('#le').textContent='جارٍ التحقق…';
+ try{const r=await fetch(S.api.replace(/\/$/,'')+'/api/admin/login',{method:'POST',headers:{authorization:'Bearer '+S.key},body:'{}'});const j=await r.json();if(!j.ok)throw 0;localStorage.bgApi=S.api;localStorage.bgKey=S.key;render()}catch(e){$('#le').textContent='❌ الرابط أو كلمة السر غير صحيحة.'}}
+const TABS=[['stats','الإحصائيات'],['codes','الأكواد'],['new','إصدار أكواد'],['ann','الإعلانات'],['acc','طريقة الوصول']];
+function render(){$('#app').innerHTML=`<header><div class="logo">B</div><h1>BanGo · صفحة المالك</h1><button class="btn g s" onclick="logout()">خروج</button></header>
+<div class="tabs">${TABS.map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';render()">${n}</button>`).join('')}</div><div id="body"><div class="card mut">جارٍ التحميل…</div></div>`;({stats,codes,newCodes,ann,acc})[S.tab=='new'?'newCodes':S.tab]()}
+/* ---------- الإحصائيات ---------- */
+async function stats(){const r=await api('/api/admin/stats');const days=[...Array(30)].map((_,i)=>r.today-29+i),mx=Math.max(1,...days.map(d=>r.perDay[d]||0));
+ $('#body').innerHTML=`<div class="g4" style="margin-bottom:14px">${[['أكواد صادرة',r.issued],['مفعّلة',r.active],['غير مستعملة',r.unused],['موقوفة',r.revoked]].map(([t,n])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+ <div class="card"><h2>التفعيلات في آخر 30 يوماً</h2><div class="bars">${days.map(d=>`<i title="${dayStr(d)}: ${r.perDay[d]||0}" style="height:${(r.perDay[d]||0)/mx*100}%"></i>`).join('')}</div><div class="row xs mut" style="margin-top:6px"><span>${dayStr(days[0])}</span><span class="f1"></span><span>اليوم</span></div></div>
+ <div class="card"><h2>المنصّات</h2>${Object.entries(r.plat).map(([k,n])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="f1">${k=='android'?'تطبيق أندرويد':k=='web'?'نسخة الويب / آيفون':'غير معروف'}</span><b>${n}</b></div>`).join('')||'<div class="mut sm">لا تفعيلات بعد</div>'}<div class="mut xs" style="margin-top:10px">عدد الدفعات: ${r.batches}</div></div>`}
+/* ---------- الأكواد ---------- */
+async function codes(){const r=CACHE.codes=await api('/api/admin/codes');S.q=S.q||'';drawCodes()}
+function drawCodes(){const r=CACHE.codes,q=(S.q||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+ const st=c=>{const a=r.acts[c];return a?a.st:'new'};
+ $('#body').innerHTML=`<div class="card"><div class="row"><input class="f1" placeholder="ابحث عن كود أو اسم طالب…" value="${esc(S.q)}" oninput="S.q=this.value;clearTimeout(window._t);window._t=setTimeout(drawCodes,250)"><button class="btn g" onclick="codes()">تحديث</button></div></div>`+
+ (r.batches.length?r.batches.map(b=>{const cs=b.codes.filter(c=>!S.q||(q&&c.includes(q))||((r.acts[c]||{}).name||'').includes(S.q.trim()));if((S.q)&&!cs.length)return'';
+  const na=b.codes.filter(c=>st(c)=='active').length,open=S.open==b.id||S.q;
+  return`<div class="batch"><div class="bh" onclick="S.open=S.open==${b.id}?null:${b.id};drawCodes()"><div class="f1"><b>${esc(b.note||'دفعة '+b.id)}</b> <span class="tag">${GN(b.g)}</span><div class="xs mut">${new Date(b.created).toLocaleDateString('ar-SY-u-nu-latn')} · ${b.codes.length} كود · مفعّل ${na} · ${b.until?'حتى '+dayStr(b.until):b.days?b.days+' يوماً':'دائم'} · ${subjNames(b.mask,b.g)}</div></div><button class="btn g s" onclick="event.stopPropagation();exportBatch(${b.id})">تصدير</button></div>
+  ${open?`<table><tr><th>الكود</th><th>الحالة</th><th></th></tr>${cs.map(c=>{const a=r.acts[c]||{},s=a.st||'new';return`<tr><td><div class="code">${fmt(c)}</div><button class="btn g s" style="margin-top:4px" onclick="copy('${fmt(c)}')">نسخ</button></td><td><span class="tag t-${s}">${{new:'غير مستعمل',active:'مفعّل',revoked:'موقوف'}[s]}</span>${a.day!=null&&s!='new'?`<div class="xs mut">${dayStr(a.day)}${a.plat?' · '+(a.plat=='android'?'أندرويد':'ويب'):''}</div>`:''}${a.name?`<div class="sm">${esc(a.name)}</div>`:''}</td>
+  <td class="acts">${s=='revoked'?`<button class="btn g s" onclick="act('${c}','unrevoke')">إعادة تفعيل</button>`:`<button class="btn g s" style="color:var(--no)" onclick="if(confirm('إيقاف هذا الكود؟ يتوقف البرنامج عند الطالب في أول اتصال.'))act('${c}','revoke')">إيقاف</button>`}${s=='active'?` <button class="btn g s" onclick="if(confirm('فكّ ارتباط الكود بجهاز الطالب ليفعّله على جهاز جديد؟ تبقى مدّته كما هي.'))act('${c}','reset')">نقل لجهاز آخر</button>`:''}</td></tr>`}).join('')}</table>`:''}</div>`}).join(''):'<div class="card mut">لم تُصدر أي أكواد بعد. اذهب إلى «إصدار أكواد».</div>')}
+const subjNames=(m,g)=>m==255?'كل المواد':subjOf(g).filter((_,i)=>m>>i&1).map(x=>x[1]).join('، ');
+async function act(c,action){const r=await api('/api/admin/code',{code:c,action});if(r.ok){const a=CACHE.codes.acts[c]=CACHE.codes.acts[c]||{};a.st=r.rec.st;if(action=='reset')a.dev='';toast('تم ✓');drawCodes()}else toast('تعذّر')}
+function exportBatch(id){const b=CACHE.codes?CACHE.codes.batches.find(x=>x.id==id):CACHE.last;dl(`bango_codes_${id}.txt`,b.codes.map(fmt).join('\n'))}
+function dl(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click()}
+/* ---------- إصدار أكواد ---------- */
+const subjChk=g=>subjOf(g).map(([k,n])=>`<label class="chk"><input type="checkbox" value="${k}" checked> ${n}</label>`).join('');
+function newCodes(){$('#body').innerHTML=`<div class="card"><h2>إصدار دفعة أكواد</h2>
+<div class="f"><label>الصف (الكود يعمل لصف واحد فقط)</label><select id="gr" onchange="$('#sbx').innerHTML=subjChk(+this.value)"><option value="12">البكالوريا العلمي</option><option value="9">التاسع</option></select></div>
+<div class="g2"><div class="f"><label>عدد الأكواد</label><input id="n" type="number" min="1" max="500" value="10"></div>
+<div class="f"><label>مدّة الاشتراك (تبدأ من يوم التفعيل)</label><select id="du" onchange="$('#untilBox').classList.toggle('hide',this.value!='until')"><option value="30">شهر</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365" selected>سنة</option><option value="0">دائم</option><option value="until">حتى تاريخ محدّد</option></select></div></div>
+<div class="f hide" id="untilBox"><label>ينتهي الاشتراك في</label><input id="un" type="date" value="2027-07-31"></div>
+<div class="f"><label>المواد</label><div class="row wr" id="sbx">${subjChk(12)}</div></div>
+<div class="g2"><div class="f"><label>ملاحظة (مثلاً: اسم الموزّع أو المدرسة)</label><input id="nt" maxlength="80"></div>
+<div class="f"><label>آخر موعد لتفعيل الكود (اختياري)</label><input id="ex" type="date"></div></div>
+<button class="btn" id="gb" onclick="gen()">إصدار الأكواد</button></div><div id="res"></div>`}
+async function gen(){const b=$('#gb');b.disabled=true;b.textContent='جارٍ الإصدار…';const du=$('#du').value;
+ const q={grade:+$('#gr').value,count:+$('#n').value||1,days:du=='until'?0:+du,until:du=='until'?dayOf($('#un').value):0,expires:$('#ex').value?dayOf($('#ex').value):0,subjects:[...document.querySelectorAll('#body .chk input:checked')].map(x=>x.value),note:$('#nt').value};
+ try{const r=await api('/api/admin/create',q);if(!r.ok)throw 0;CACHE.last=r.batch;CACHE.codes=null;const txt=r.batch.codes.map(fmt).join('\n');
+  $('#res').innerHTML=`<div class="card"><h2>✓ تم إصدار ${r.batch.codes.length} كوداً لصف ${GN(r.batch.g)}</h2><div class="out">${txt}</div><div class="row" style="margin-top:10px"><button class="btn" onclick="copy(${JSON.stringify(txt).replace(/"/g,'&quot;')})">نسخ الكل</button><button class="btn g" onclick="exportBatch(${r.batch.id})">تنزيل ملف</button></div><div class="mut xs" style="margin-top:8px">كل كود يعمل على جهاز واحد فقط. يدخله الطالب في صفحة «تفعيل البرنامج».</div></div>`}catch(e){toast('تعذّر الإصدار')}
+ b.disabled=false;b.textContent='إصدار الأكواد'}
+/* ---------- الإعلانات ---------- */
+async function ann(){const c=(await api('/api/admin/cfg')).cfg,a=c.ann||{};CACHE.cfg=c;
+ $('#body').innerHTML=`<div class="card"><h2>إعلان يظهر لكل الطلاب في الصفحة الرئيسية</h2>
+ <div class="f"><label>العنوان (اختياري)</label><input id="at" value="${esc(a.title||'')}"></div>
+ <div class="f"><label>نص الإعلان</label><textarea id="ax" rows="4">${esc(a.text||'')}</textarea></div>
+ <div class="g2"><div class="f"><label>رابط (اختياري)</label><input id="au" dir="ltr" value="${esc(a.url||'')}"></div><div class="f"><label>نص زر الرابط</label><input id="ab" value="${esc(a.btn||'')}" placeholder="فتح الرابط"></div></div>
+ <div class="row"><button class="btn" onclick="saveAnn()">نشر الإعلان</button>${a.text?`<button class="btn g" style="color:var(--no)" onclick="delAnn()">حذف الإعلان الحالي</button>`:''}</div>
+ <div class="mut xs" style="margin-top:10px">يصل الإعلان للطلاب خلال دقائق عند فتح البرنامج والإنترنت متصل. يستطيع الطالب إخفاءه، وكل إعلان جديد يظهر من جديد.</div></div>`}
+async function saveAnn(){const text=$('#ax').value.trim();if(!text)return toast('اكتب نص الإعلان');const r=await api('/api/admin/cfg',{cfg:{ann:{id:Date.now().toString(36),title:$('#at').value.trim(),text,url:$('#au').value.trim(),btn:$('#ab').value.trim()}}});toast(r.ok?'تم النشر ✓':'تعذّر');ann()}
+async function delAnn(){await api('/api/admin/cfg',{cfg:{ann:null}});toast('تم الحذف');ann()}
+/* ---------- طريقة الوصول ---------- */
+const MODES=[['free','مجاني بالكامل','كل المحتوى مفتوح للجميع'],['trial','تجربة ثم كود','أيام مجانية ثم يُطلب الكود'],['part','جزء مجاني دائم','بعض الدورات والدروس مجانية دائماً'],['paid','كله بكود','لا يفتح شيء دون كود']];
+function modeOf(c){return c.free?'free':+c.trialDays>0?'trial':(+c.freeExamsPerSubject||+c.freeLessons)?'part':'paid'}
+async function acc(){const c=CACHE.cfg=(await api('/api/admin/cfg')).cfg;S.mode=modeOf(c);drawAcc()}
+function drawAcc(){const c=CACHE.cfg,m=S.mode;
+ $('#body').innerHTML=`<div class="card"><h2>طريقة الوصول إلى البرنامج</h2><div class="mode">${MODES.map(([k,t,d])=>`<button class="${m==k?'on':''}" onclick="setMode('${k}')"><b>${t}</b><span class="xs mut">${d}</span></button>`).join('')}</div>
+ ${m=='free'?'':`<div class="g2" style="margin-top:14px">${m=='trial'?`<div class="f"><label>أيام التجربة المجانية</label><input id="td" type="number" min="1" value="${+c.trialDays||3}"></div>`:''}
+ ${m!='paid'?`<div class="f"><label>دورات مجانية من كل مادة ${m=='trial'?'(بعد التجربة)':''}</label><input id="fe" type="number" min="0" value="${+c.freeExamsPerSubject||0}"></div><div class="f"><label>دروس مجانية من بنك كل كتاب ${m=='trial'?'(بعد التجربة)':''}</label><input id="fl" type="number" min="0" value="${+c.freeLessons||0}"></div>`:''}</div>
+ <label class="chk" style="margin-top:4px"><input type="checkbox" id="lw" ${c.freeLaws!==false&&m!='paid'?'checked':''}> قسم القوانين مجاني للجميع</label>`}
+ <h2 style="margin-top:20px">التواصل وطلب الكود</h2><div class="g2"><div class="f"><label>معرّف تلغرام الرئيسي</label><input id="tg" dir="ltr" value="${esc(c.telegram||c.bot||'')}" placeholder="BanGoSupport"></div>
+ <div class="f"><label>سعر البكالوريا (يظهر للطالب)</label><input id="pr" value="${esc(c.price||'')}" placeholder="مثلاً: 50,000 ل.س للسنة"></div><div class="f"><label>سعر التاسع (اتركه فارغاً ليكون السعر نفسه)</label><input id="pr9" value="${esc(c.price9||'')}"></div><div class="f" style="grid-column:1/-1"><label>نص توضيحي</label><input id="bx" value="${esc(c.buyText||'')}" placeholder="تواصل معنا عبر تلغرام لتحصل على كود التفعيل."></div></div>
+ <h2 style="margin-top:16px">أرقام ووسائل تواصل إضافية</h2><div class="mut xs" style="margin-bottom:8px">تظهر للطلاب في صفحة «تواصل معنا». أضف حسابات تلغرام أخرى، أو أرقام هواتف، أو روابط.</div><div id="ctl">${(c.contacts||[]).map((x,i)=>ctRow(x,i)).join('')}</div>
+ <button class="btn ghost" style="margin:8px 0 16px" onclick="addCt()">+ إضافة وسيلة تواصل</button><br>
+ <button class="btn" onclick="saveAcc()">حفظ الإعدادات</button><div class="mut xs" style="margin-top:10px">تصل الإعدادات إلى الطلاب خلال دقائق عند فتح البرنامج مع الإنترنت. من فعّل كوداً يبقى مفتوحاً له حسب مدّة كوده في كل الأحوال.</div></div>`}
+function ctRow(x,i){return`<div class="g2 ctr" style="grid-template-columns:110px 1fr 1fr 40px;align-items:end;margin-bottom:6px"><div class="f" style="margin:0"><select class="ct">${[['tg','تلغرام'],['phone','هاتف'],['link','رابط']].map(([k,n])=>`<option value="${k}" ${x.t==k?'selected':''}>${n}</option>`).join('')}</select></div><div class="f" style="margin:0"><input class="cv" dir="ltr" value="${esc(x.v||'')}" placeholder="@user أو +963…"></div><div class="f" style="margin:0"><input class="cl" value="${esc(x.l||'')}" placeholder="الاسم الظاهر (اختياري)"></div><button class="btn ghost" style="padding:10px" onclick="this.parentElement.remove()">✕</button></div>`}
+function addCt(){$('#ctl').insertAdjacentHTML('beforeend',ctRow({t:'tg',v:'',l:''}))}
+function readCt(){return[...document.querySelectorAll('.ctr')].map(r=>({t:r.querySelector('.ct').value,v:r.querySelector('.cv').value.trim(),l:r.querySelector('.cl').value.trim()})).filter(x=>x.v)}
+function setMode(k){S.mode=k;const c=CACHE.cfg;if(k=='trial'&&!(+c.trialDays))c.trialDays=3;if(k=='part'&&!(+c.freeExamsPerSubject)&&!(+c.freeLessons)){c.freeExamsPerSubject=1;c.freeLessons=2}drawAcc()}
+async function saveAcc(){const m=S.mode,v=id=>$(id)?+$(id).value||0:0;
+ const cfg={free:m=='free',trialDays:m=='trial'?Math.max(1,v('#td')):0,freeExamsPerSubject:m=='paid'||m=='free'?0:v('#fe'),freeLessons:m=='paid'||m=='free'?0:v('#fl'),freeLaws:m=='free'?true:m=='paid'?false:!!($('#lw')&&$('#lw').checked),
+  telegram:$('#tg').value.trim().replace(/^@|https?:\/\/t\.me\//g,''),bot:'',contacts:readCt(),price:$('#pr').value.trim(),price9:$('#pr9').value.trim(),buyText:$('#bx').value.trim()};
+ const r=await api('/api/admin/cfg',{cfg});if(r.ok){CACHE.cfg=r.cfg;toast('تم الحفظ ✓')}else toast('تعذّر الحفظ')}
+S.key?render():login();
+</script></body></html>
